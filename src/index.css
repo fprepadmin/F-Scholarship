@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-900: #0e1e36;
+  --color-navy-800: #162b4d;
+  --color-navy-700: #233c66;
+  --color-brand-orange: #ff6e00;
+  --color-brand-amber: #ff9800;
+  --color-brand-blue: #0057b8;
+  --color-brand-sky: #0088df;
+  --font-display: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f6f9fc;
+    color: #0e1e36;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Keep KaTeX display formulas & code blocks scrollable inside mobile containers */
+.rich-content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.25rem 0;
+}
+
+.rich-content-inline .katex {
+  font-size: 0.96em;
+}
+
+/* Signature logo gradients & subtle surfaces */
+.bg-brand-orange-gradient {
+  background: linear-gradient(135deg, #ff6a00 0%, #ff9800 100%);
+}
+
+.bg-brand-blue-gradient {
+  background: linear-gradient(135deg, #0047ab 0%, #0084d6 100%);
+}
+
+.bg-brand-navy-gradient {
+  background: linear-gradient(135deg, #0e1e36 0%, #162e54 100%);
+}
+
+.text-brand-orange-gradient {
+  background: linear-gradient(135deg, #ff6a00 0%, #ff9500 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-brand-blue-gradient {
+  background: linear-gradient(135deg, #0047ab 0%, #0084d6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom subtle scrollbars for light theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #eef3f8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5d1e0;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a8c0;
+}

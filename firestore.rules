@@ -1,0 +1,977 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model — F-Scholarship (Trường THPT FPT Cần Thơ)
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (matches Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, == {uid}, 1..128 chars)
+    //   - email: string (required, immutable for students, valid email, <= 254 chars)
+    //   - fullName: string (required, 0..120 chars when onboardingCompleted == false; 1..120 chars when onboardingCompleted == true)
+    //   - className: string (required, 0..100 chars; may be empty before onboarding)
+    //   - schoolName: string (required, 0..200 chars; may be empty before onboarding)
+    //   - role: string (required, 'admin' | 'student')
+    //   - avatarUrl: string (optional, empty, http(s) URL <= 2048 chars, or data:image/(png|jpeg|jpg|webp);base64,... <= 250000 chars)
+    //   - onboardingCompleted: bool (required)
+    //   - acceptedTermsAt: string (optional, ISO 8601 date string, <= 40 chars)
+    //   - isActive: bool (required)
+    //   - createdAt: string (required, immutable, ISO 8601 date string, <= 40 chars)
+    //   - lastActiveAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // Collection: topics
+    // Document ID: {topicId}
+    // Fields:
+    //   - id: string (required, immutable, == {topicId}, 1..100 chars)
+    //   - subject: string (required, 'math' | 'literature')
+    //   - code: string (required, 1..40 chars)
+    //   - name: string (required, 1..200 chars)
+    //   - description: string (required, 0..2000 chars)
+    //   - targetExam: string (required, 'dgnl' | 'scholarship' | 'both')
+    //   - priorityBoost: bool (required)
+    //   - order: int (required, 0..10000)
+    //   - createdAt: string (required, immutable, ISO 8601 date string, <= 40 chars)
+    //   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // Collection: questions
+    // Document ID: {questionId}
+    // Fields:
+    //   - id: string (required, immutable, == {questionId}, 1..100 chars)
+    //   - topicId: string (required, 1..100 chars)
+    //   - subject: string (required, 'math' | 'literature')
+    //   - questionType: string (optional, 'multiple_choice' | 'fill_blank' | 'short_answer' | 'essay')
+    //   - content: string (required, 1..5000 chars)
+    //   - imageUrl: string (optional, empty, http(s) URL <= 2048 chars, or data:image/(png|jpeg|jpg|webp);base64,... <= 250000 chars)
+    //   - options: list<string> (required, exactly 4 strings; each 1..1000 chars for multiple_choice/legacy, 0..1000 chars otherwise)
+    //   - correctOptionIndex: int (required, 0..3)
+    //   - acceptedAnswers: list<string> (optional, <= 20 items, string <= 1000 chars)
+    //   - caseSensitive: bool (optional)
+    //   - rubric: string (optional, 0..5000 chars)
+    //   - maxScore: number (optional, 0..100)
+    //   - difficulty: string (required, 'easy' | 'medium' | 'hard')
+    //   - explanation: string (required, 0..5000 chars)
+    //   - hint: string (required, 0..2000 chars)
+    //   - createdAt: string (required, immutable, ISO 8601 date string, <= 40 chars)
+    //   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // Collection: exams
+    // Document ID: {examId}
+    // Fields:
+    //   - id: string (required, immutable, == {examId}, 1..100 chars)
+    //   - title: string (required, 1..250 chars)
+    //   - description: string (required, 0..3000 chars)
+    //   - subject: string (required, 'math' | 'literature' | 'mixed')
+    //   - examType: string (required, 'dgnl' | 'scholarship')
+    //   - examMode: string (optional, 'practice_exam' | 'real_exam')
+    //   - durationMinutes: int (required, 1..300)
+    //   - maxAttempts: int (optional, 0..100)
+    //   - passingScore: number (optional, 0..10)
+    //   - questionIds: list<string> (required, 0..200 items; at least one of questionIds or embeddedQuestions must be non-empty)
+    //   - embeddedQuestions: list<map> (optional, 0..200 items; independent exam questions with id and content)
+    //   - coverImageUrl: string (optional, empty, http(s) URL <= 2048 chars, or data:image/(png|jpeg|jpg|webp);base64,... <= 250000 chars)
+    //   - isPublished: bool (required)
+    //   - createdAt: string (required, immutable, ISO 8601 date string, <= 40 chars)
+    //   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // Collection: attempts
+    // Document ID: {attemptId}
+    // Fields (immutable once created):
+    //   - id: string (required, == {attemptId}, 1..100 chars)
+    //   - userId: string (required, == request.auth.uid, 1..128 chars)
+    //   - mode: string (required, 'practice' | 'exam' | 'real_exam')
+    //   - examMode: string (optional, 'practice_exam' | 'real_exam')
+    //   - examId: string (optional, 0..100 chars)
+    //   - examTitle: string (optional, 0..250 chars)
+    //   - subject: string (required, 'math' | 'literature' | 'mixed')
+    //   - answers: list<AnswerRecord> (required, 1..200 items)
+    //   - score: number (required, 0..10)
+    //   - totalMaxScore: number (optional, 0..1000)
+    //   - correctCount: int (required, 0..totalCount)
+    //   - totalCount: int (required, 1..200, == answers.size())
+    //   - durationSeconds: int (required, 0..86400)
+    //   - completedAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // Collection: systemSettings
+    // Document ID: {settingId} (currently 'ai_config')
+    // Fields:
+    //   - id: string (required, immutable, == 'ai_config')
+    //   - enabled: bool (required)
+    //   - provider: string (required, == 'groq')
+    //   - model: string (required, 1..120 chars)
+    //   - dailyUserRequestLimit: int (required, 0..10000)
+    //   - dailyUserTokenLimit: int (required, 0..5000000)
+    //   - globalDailyRequestLimit: int (required, 0..100000)
+    //   - globalDailyTokenLimit: int (required, 0..50000000)
+    //   - cooldownSeconds: int (required, 0..3600)
+    //   - maxOutputTokens: int (required, 64..8192)
+    //   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+    //   - updatedBy: string (optional, 0..128 chars)
+    //
+    // Collection: aiDailyCounters
+    // Document ID: {dateKey} (matches ^\d{4}-\d{2}-\d{2}$)
+    // Fields:
+    //   - dateKey: string (required, immutable, == {dateKey})
+    //   - totalRequests: int (required, 0..1000000)
+    //   - successRequests: int (required, 0..1000000)
+    //   - fallbackRequests: int (required, 0..1000000)
+    //   - blockedRequests: int (required, 0..1000000)
+    //   - errorRequests: int (required, 0..1000000)
+    //   - promptTokens: int (required, 0..100000000)
+    //   - completionTokens: int (required, 0..100000000)
+    //   - totalTokens: int (required, 0..200000000)
+    //   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // Collection: aiUserQuotas
+    // Document ID: {uid} (matches Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, == {uid}, 1..128 chars)
+    //   - isBlocked: bool (required)
+    //   - dailyRequestLimit: int | null (optional, 0..10000 if int)
+    //   - note: string (optional, 0..300 chars)
+    //   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // Collection: aiUsageLogs
+    // Document ID: {logId}
+    // Fields (immutable once created):
+    //   - id: string (required, == {logId}, 1..100 chars)
+    //   - userId: string (required, == request.auth.uid, 1..128 chars)
+    //   - userName: string (required, 0..120 chars)
+    //   - userEmail: string (required, 0..254 chars)
+    //   - dateKey: string (required, matches ^\d{4}-\d{2}-\d{2}$)
+    //   - provider: string (required, 'groq' | 'fallback')
+    //   - model: string (required, 1..120 chars)
+    //   - questionId: string (required, 0..100 chars)
+    //   - topicId: string (required, 0..100 chars)
+    //   - subject: string (required, 'math' | 'literature')
+    //   - promptTokens: int (required, 0..100000)
+    //   - completionTokens: int (required, 0..100000)
+    //   - totalTokens: int (required, 0..200000)
+    //   - latencyMs: int (required, 0..600000)
+    //   - status: string (required, 'success' | 'fallback' | 'blocked_limit' | 'error')
+    //   - errorMessage: string (optional, 0..500 chars)
+    //   - createdAt: string (required, ISO 8601 date string, <= 40 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function userDocExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function currentUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isAuthenticated() &&
+        userDocExists(request.auth.uid) &&
+        currentUserData().isActive == true;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        userDocExists(request.auth.uid) &&
+        currentUserData().role == 'admin' &&
+        currentUserData().isActive == true;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 2048 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidDataImageUrl(url) {
+      return url is string &&
+        url.size() <= 250000 &&
+        url.matches("^data:image/(png|jpeg|jpg|webp);base64,.*");
+    }
+
+    function isValidOptionalUrl(data, field) {
+      return !(field in data) ||
+        (data[field] is string &&
+         (data[field].size() == 0 ||
+          isValidUrl(data[field]) ||
+          isValidDataImageUrl(data[field])));
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})$");
+    }
+
+    function isValidOptionalDateString(data, field) {
+      return !(field in data) || isValidDateString(data[field]);
+    }
+
+    function isValidSubject(val) {
+      return val in ['math', 'literature'];
+    }
+
+    function isValidExamSubject(val) {
+      return val in ['math', 'literature', 'mixed'];
+    }
+
+    function isValidQuestionType(val) {
+      return val in ['multiple_choice', 'fill_blank', 'short_answer', 'essay'];
+    }
+
+    function isValidExamMode(val) {
+      return val in ['practice_exam', 'real_exam'];
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isNumberInRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isValidDateKey(val) {
+      return val is string &&
+        val.size() == 10 &&
+        val.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields(data, [
+          'uid',
+          'email',
+          'fullName',
+          'className',
+          'schoolName',
+          'role',
+          'avatarUrl',
+          'onboardingCompleted',
+          'acceptedTermsAt',
+          'isActive',
+          'createdAt',
+          'lastActiveAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'uid',
+          'email',
+          'fullName',
+          'className',
+          'schoolName',
+          'role',
+          'onboardingCompleted',
+          'isActive',
+          'createdAt',
+          'lastActiveAt'
+        ]) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        isValidEmail(data.email) &&
+        data.onboardingCompleted is bool &&
+        (
+          (data.onboardingCompleted == false && isValidString(data.fullName, 0, 120)) ||
+          (data.onboardingCompleted == true && isValidString(data.fullName, 1, 120))
+        ) &&
+        isValidString(data.className, 0, 100) &&
+        isValidString(data.schoolName, 0, 200) &&
+        data.role in ['admin', 'student'] &&
+        isValidOptionalUrl(data, 'avatarUrl') &&
+        isValidOptionalDateString(data, 'acceptedTermsAt') &&
+        data.isActive is bool &&
+        isValidDateString(data.createdAt) &&
+        isValidDateString(data.lastActiveAt);
+    }
+
+    function isValidTopic(data, topicId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'subject',
+          'code',
+          'name',
+          'description',
+          'targetExam',
+          'priorityBoost',
+          'order',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'subject',
+          'code',
+          'name',
+          'description',
+          'targetExam',
+          'priorityBoost',
+          'order',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.id, 1, 100) &&
+        data.id == topicId &&
+        isValidSubject(data.subject) &&
+        isValidString(data.code, 1, 40) &&
+        isValidString(data.name, 1, 200) &&
+        isValidString(data.description, 0, 2000) &&
+        data.targetExam in ['dgnl', 'scholarship', 'both'] &&
+        data.priorityBoost is bool &&
+        data.order is int &&
+        data.order >= 0 &&
+        data.order <= 10000 &&
+        isValidDateString(data.createdAt) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidQuestionOptionList(options, minLen) {
+      return options is list &&
+        options.size() == 4 &&
+        isValidString(options[0], minLen, 1000) &&
+        isValidString(options[1], minLen, 1000) &&
+        isValidString(options[2], minLen, 1000) &&
+        isValidString(options[3], minLen, 1000);
+    }
+
+    function isValidCriterionScore(item) {
+      return item is map &&
+        item.keys().hasOnly([
+          'criterion',
+          'earned',
+          'max',
+          'comment'
+        ]) &&
+        item.keys().hasAll([
+          'criterion',
+          'earned',
+          'max',
+          'comment'
+        ]) &&
+        isValidString(item.criterion, 0, 500) &&
+        isNumberInRange(item.earned, 0, 100) &&
+        isNumberInRange(item.max, 0, 100) &&
+        isValidString(item.comment, 0, 2000);
+    }
+
+    function isValidQuestion(data, questionId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'topicId',
+          'subject',
+          'questionType',
+          'content',
+          'imageUrl',
+          'options',
+          'correctOptionIndex',
+          'acceptedAnswers',
+          'caseSensitive',
+          'rubric',
+          'maxScore',
+          'difficulty',
+          'explanation',
+          'hint',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'topicId',
+          'subject',
+          'content',
+          'options',
+          'correctOptionIndex',
+          'difficulty',
+          'explanation',
+          'hint',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.id, 1, 100) &&
+        data.id == questionId &&
+        isValidString(data.topicId, 1, 100) &&
+        isValidSubject(data.subject) &&
+        (!('questionType' in data) || isValidQuestionType(data.questionType)) &&
+        isValidString(data.content, 1, 5000) &&
+        isValidOptionalUrl(data, 'imageUrl') &&
+        (
+          ((!('questionType' in data) || data.questionType == 'multiple_choice') &&
+           isValidQuestionOptionList(data.options, 1)) ||
+          ('questionType' in data &&
+           data.questionType != 'multiple_choice' &&
+           isValidQuestionOptionList(data.options, 0))
+        ) &&
+        data.correctOptionIndex is int &&
+        data.correctOptionIndex >= 0 &&
+        data.correctOptionIndex <= 3 &&
+        (!('acceptedAnswers' in data) ||
+          (data.acceptedAnswers is list &&
+           data.acceptedAnswers.size() <= 20 &&
+           (data.acceptedAnswers.size() == 0 || isValidString(data.acceptedAnswers[0], 0, 1000)))) &&
+        (!('caseSensitive' in data) || data.caseSensitive is bool) &&
+        isValidOptionalString(data, 'rubric', 0, 5000) &&
+        (!('maxScore' in data) || isNumberInRange(data.maxScore, 0, 100)) &&
+        data.difficulty in ['easy', 'medium', 'hard'] &&
+        isValidString(data.explanation, 0, 5000) &&
+        isValidString(data.hint, 0, 2000) &&
+        isValidDateString(data.createdAt) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidExam(data, examId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'title',
+          'description',
+          'subject',
+          'examType',
+          'examMode',
+          'durationMinutes',
+          'maxAttempts',
+          'passingScore',
+          'questionIds',
+          'embeddedQuestions',
+          'coverImageUrl',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'title',
+          'description',
+          'subject',
+          'examType',
+          'durationMinutes',
+          'questionIds',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.id, 1, 100) &&
+        data.id == examId &&
+        isValidString(data.title, 1, 250) &&
+        isValidString(data.description, 0, 3000) &&
+        isValidExamSubject(data.subject) &&
+        data.examType in ['dgnl', 'scholarship'] &&
+        (!('examMode' in data) || isValidExamMode(data.examMode)) &&
+        data.durationMinutes is int &&
+        data.durationMinutes >= 1 &&
+        data.durationMinutes <= 300 &&
+        (!('maxAttempts' in data) || isIntInRange(data.maxAttempts, 0, 100)) &&
+        (!('passingScore' in data) || isNumberInRange(data.passingScore, 0, 10)) &&
+        data.questionIds is list &&
+        data.questionIds.size() <= 200 &&
+        (data.questionIds.size() == 0 || isValidString(data.questionIds[0], 1, 100)) &&
+        (!('embeddedQuestions' in data) ||
+          (data.embeddedQuestions is list &&
+           data.embeddedQuestions.size() <= 200 &&
+           (data.embeddedQuestions.size() == 0 ||
+            (data.embeddedQuestions[0] is map &&
+             'id' in data.embeddedQuestions[0] &&
+             'content' in data.embeddedQuestions[0] &&
+             isValidString(data.embeddedQuestions[0].id, 1, 100) &&
+             isValidString(data.embeddedQuestions[0].content, 1, 5000))))) &&
+        (data.questionIds.size() >= 1 ||
+         ('embeddedQuestions' in data &&
+          data.embeddedQuestions is list &&
+          data.embeddedQuestions.size() >= 1)) &&
+        isValidOptionalUrl(data, 'coverImageUrl') &&
+        data.isPublished is bool &&
+        isValidDateString(data.createdAt) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidAnswerRecord(rec) {
+      return rec is map &&
+        rec.keys().hasOnly([
+          'questionId',
+          'topicId',
+          'subject',
+          'questionType',
+          'selectedOptionIndex',
+          'textAnswer',
+          'isCorrect',
+          'earnedScore',
+          'maxScore',
+          'aiFeedback',
+          'criteriaBreakdown',
+          'gradedBy'
+        ]) &&
+        rec.keys().hasAll([
+          'questionId',
+          'topicId',
+          'subject',
+          'selectedOptionIndex',
+          'isCorrect'
+        ]) &&
+        isValidString(rec.questionId, 1, 100) &&
+        isValidString(rec.topicId, 1, 100) &&
+        isValidSubject(rec.subject) &&
+        (!('questionType' in rec) || isValidQuestionType(rec.questionType)) &&
+        rec.selectedOptionIndex is int &&
+        rec.selectedOptionIndex >= -1 &&
+        rec.selectedOptionIndex <= 3 &&
+        isValidOptionalString(rec, 'textAnswer', 0, 15000) &&
+        rec.isCorrect is bool &&
+        (!('earnedScore' in rec) || isNumberInRange(rec.earnedScore, 0, 100)) &&
+        (!('maxScore' in rec) || isNumberInRange(rec.maxScore, 0, 100)) &&
+        isValidOptionalString(rec, 'aiFeedback', 0, 5000) &&
+        (!('criteriaBreakdown' in rec) ||
+          (rec.criteriaBreakdown is list &&
+           rec.criteriaBreakdown.size() <= 20 &&
+           (rec.criteriaBreakdown.size() == 0 || isValidCriterionScore(rec.criteriaBreakdown[0])))) &&
+        (!('gradedBy' in rec) || rec.gradedBy in ['auto', 'ai', 'fallback']);
+    }
+
+    function isValidAttempt(data, attemptId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'userId',
+          'mode',
+          'examMode',
+          'examId',
+          'examTitle',
+          'subject',
+          'answers',
+          'score',
+          'totalMaxScore',
+          'correctCount',
+          'totalCount',
+          'durationSeconds',
+          'completedAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'userId',
+          'mode',
+          'subject',
+          'answers',
+          'score',
+          'correctCount',
+          'totalCount',
+          'durationSeconds',
+          'completedAt'
+        ]) &&
+        isValidString(data.id, 1, 100) &&
+        data.id == attemptId &&
+        isValidString(data.userId, 1, 128) &&
+        data.mode in ['practice', 'exam', 'real_exam'] &&
+        (!('examMode' in data) || isValidExamMode(data.examMode)) &&
+        isValidOptionalString(data, 'examId', 0, 100) &&
+        isValidOptionalString(data, 'examTitle', 0, 250) &&
+        isValidExamSubject(data.subject) &&
+        data.answers is list &&
+        data.answers.size() >= 1 &&
+        data.answers.size() <= 200 &&
+        isValidAnswerRecord(data.answers[0]) &&
+        data.score is number &&
+        data.score >= 0 &&
+        data.score <= 10 &&
+        (!('totalMaxScore' in data) || isNumberInRange(data.totalMaxScore, 0, 1000)) &&
+        data.correctCount is int &&
+        data.correctCount >= 0 &&
+        data.totalCount is int &&
+        data.totalCount >= 1 &&
+        data.totalCount <= 200 &&
+        data.correctCount <= data.totalCount &&
+        data.totalCount == data.answers.size() &&
+        data.durationSeconds is int &&
+        data.durationSeconds >= 0 &&
+        data.durationSeconds <= 86400 &&
+        isValidDateString(data.completedAt);
+    }
+
+    function isValidAISettings(data) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'enabled',
+          'provider',
+          'model',
+          'dailyUserRequestLimit',
+          'dailyUserTokenLimit',
+          'globalDailyRequestLimit',
+          'globalDailyTokenLimit',
+          'cooldownSeconds',
+          'maxOutputTokens',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'enabled',
+          'provider',
+          'model',
+          'dailyUserRequestLimit',
+          'dailyUserTokenLimit',
+          'globalDailyRequestLimit',
+          'globalDailyTokenLimit',
+          'cooldownSeconds',
+          'maxOutputTokens',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == 'ai_config' &&
+        data.enabled is bool &&
+        data.provider is string &&
+        data.provider == 'groq' &&
+        isValidString(data.model, 1, 120) &&
+        isIntInRange(data.dailyUserRequestLimit, 0, 10000) &&
+        isIntInRange(data.dailyUserTokenLimit, 0, 5000000) &&
+        isIntInRange(data.globalDailyRequestLimit, 0, 100000) &&
+        isIntInRange(data.globalDailyTokenLimit, 0, 50000000) &&
+        isIntInRange(data.cooldownSeconds, 0, 3600) &&
+        isIntInRange(data.maxOutputTokens, 64, 8192) &&
+        isValidDateString(data.updatedAt) &&
+        isValidOptionalString(data, 'updatedBy', 0, 128);
+    }
+
+    function isValidAIDailyCounter(data, dateKey) {
+      return hasOnlyAllowedFields(data, [
+          'dateKey',
+          'totalRequests',
+          'successRequests',
+          'fallbackRequests',
+          'blockedRequests',
+          'errorRequests',
+          'promptTokens',
+          'completionTokens',
+          'totalTokens',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'dateKey',
+          'totalRequests',
+          'successRequests',
+          'fallbackRequests',
+          'blockedRequests',
+          'errorRequests',
+          'promptTokens',
+          'completionTokens',
+          'totalTokens',
+          'updatedAt'
+        ]) &&
+        isValidDateKey(data.dateKey) &&
+        data.dateKey == dateKey &&
+        isIntInRange(data.totalRequests, 0, 1000000) &&
+        isIntInRange(data.successRequests, 0, 1000000) &&
+        isIntInRange(data.fallbackRequests, 0, 1000000) &&
+        isIntInRange(data.blockedRequests, 0, 1000000) &&
+        isIntInRange(data.errorRequests, 0, 1000000) &&
+        isIntInRange(data.promptTokens, 0, 100000000) &&
+        isIntInRange(data.completionTokens, 0, 100000000) &&
+        isIntInRange(data.totalTokens, 0, 200000000) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidAIUserQuota(data, uid) {
+      return hasOnlyAllowedFields(data, [
+          'uid',
+          'isBlocked',
+          'dailyRequestLimit',
+          'note',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'uid',
+          'isBlocked',
+          'updatedAt'
+        ]) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        data.isBlocked is bool &&
+        (!('dailyRequestLimit' in data) ||
+          data.dailyRequestLimit == null ||
+          isIntInRange(data.dailyRequestLimit, 0, 10000)) &&
+        isValidOptionalString(data, 'note', 0, 300) &&
+        isValidDateString(data.updatedAt);
+    }
+
+    function isValidAIUsageLog(data, logId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'userId',
+          'userName',
+          'userEmail',
+          'dateKey',
+          'provider',
+          'model',
+          'questionId',
+          'topicId',
+          'subject',
+          'promptTokens',
+          'completionTokens',
+          'totalTokens',
+          'latencyMs',
+          'status',
+          'errorMessage',
+          'createdAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'userId',
+          'userName',
+          'userEmail',
+          'dateKey',
+          'provider',
+          'model',
+          'questionId',
+          'topicId',
+          'subject',
+          'promptTokens',
+          'completionTokens',
+          'totalTokens',
+          'latencyMs',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidString(data.id, 1, 100) &&
+        data.id == logId &&
+        isValidString(data.userId, 1, 128) &&
+        data.userId == request.auth.uid &&
+        isValidString(data.userName, 0, 120) &&
+        isValidString(data.userEmail, 0, 254) &&
+        isValidDateKey(data.dateKey) &&
+        data.provider in ['groq', 'fallback'] &&
+        isValidString(data.model, 1, 120) &&
+        isValidString(data.questionId, 0, 100) &&
+        isValidString(data.topicId, 0, 100) &&
+        isValidSubject(data.subject) &&
+        isIntInRange(data.promptTokens, 0, 100000) &&
+        isIntInRange(data.completionTokens, 0, 100000) &&
+        isIntInRange(data.totalTokens, 0, 200000) &&
+        isIntInRange(data.latencyMs, 0, 600000) &&
+        data.status in ['success', 'fallback', 'blocked_limit', 'error'] &&
+        isValidOptionalString(data, 'errorMessage', 0, 500) &&
+        isValidDateString(data.createdAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Users (contains PII — strictly owner or active admin only)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isAuthenticated() &&
+        isValidUser(request.resource.data, uid) &&
+        (
+          (isOwner(uid) &&
+           uidUnchanged() &&
+           request.resource.data.role == 'student' &&
+           request.resource.data.isActive == true) ||
+          isAdmin()
+        );
+
+      allow update: if isAuthenticated() &&
+        isValidUser(request.resource.data, uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        (
+          (isOwner(uid) &&
+           resource.data.isActive == true &&
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'fullName',
+             'className',
+             'schoolName',
+             'avatarUrl',
+             'onboardingCompleted',
+             'acceptedTermsAt',
+             'lastActiveAt'
+           ]) &&
+           request.resource.data.role == resource.data.role &&
+           request.resource.data.isActive == resource.data.isActive &&
+           request.resource.data.email == resource.data.email) ||
+          isAdmin()
+        );
+
+      // Soft-deactivation via isActive=false is preferred over hard delete
+      allow delete: if false;
+    }
+
+    // 2. Topics
+    match /topics/{topicId} {
+      allow read: if isActiveUser();
+
+      allow create: if isAdmin() &&
+        isValidTopic(request.resource.data, topicId);
+
+      allow update: if isAdmin() &&
+        isValidTopic(request.resource.data, topicId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // 3. Questions
+    match /questions/{questionId} {
+      allow read: if isActiveUser();
+
+      allow create: if isAdmin() &&
+        isValidQuestion(request.resource.data, questionId);
+
+      allow update: if isAdmin() &&
+        isValidQuestion(request.resource.data, questionId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // 4. Exams (students may only read published exams; admins read all)
+    match /exams/{examId} {
+      allow read: if (isActiveUser() && resource.data.isPublished == true) || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidExam(request.resource.data, examId);
+
+      allow update: if isAdmin() &&
+        isValidExam(request.resource.data, examId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // 5. Attempts (immutable once created; students read/create own, admins read/delete all)
+    match /attempts/{attemptId} {
+      allow read: if (isActiveUser() && resource.data.userId == request.auth.uid) || isAdmin();
+
+      allow create: if isActiveUser() &&
+        request.resource.data.userId == request.auth.uid &&
+        isValidAttempt(request.resource.data, attemptId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin();
+    }
+
+    // 6. System Settings (AI config readable by active users, writable only by active admins)
+    match /systemSettings/{settingId} {
+      allow read: if isActiveUser();
+
+      allow create: if isAdmin() &&
+        settingId == 'ai_config' &&
+        isValidAISettings(request.resource.data);
+
+      allow update: if isAdmin() &&
+        settingId == 'ai_config' &&
+        isValidAISettings(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+
+      allow delete: if false;
+    }
+
+    // 7. AI Daily Counters (aggregate integer traffic counts, no PII)
+    match /aiDailyCounters/{dateKey} {
+      allow read: if isActiveUser();
+
+      allow create: if isActiveUser() &&
+        isValidDateKey(dateKey) &&
+        isValidAIDailyCounter(request.resource.data, dateKey);
+
+      allow update: if isValidDateKey(dateKey) &&
+        isValidAIDailyCounter(request.resource.data, dateKey) &&
+        areImmutableFieldsUnchanged(['dateKey']) &&
+        (
+          (isActiveUser() &&
+           request.resource.data.totalRequests >= resource.data.totalRequests &&
+           request.resource.data.totalRequests <= resource.data.totalRequests + 5 &&
+           request.resource.data.successRequests >= resource.data.successRequests &&
+           request.resource.data.fallbackRequests >= resource.data.fallbackRequests &&
+           request.resource.data.blockedRequests >= resource.data.blockedRequests &&
+           request.resource.data.errorRequests >= resource.data.errorRequests &&
+           request.resource.data.promptTokens >= resource.data.promptTokens &&
+           request.resource.data.completionTokens >= resource.data.completionTokens &&
+           request.resource.data.totalTokens >= resource.data.totalTokens) ||
+          isAdmin()
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // 8. AI User Quotas (optional per-student override managed by admins)
+    match /aiUserQuotas/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidAIUserQuota(request.resource.data, uid);
+
+      allow update: if isAdmin() &&
+        isValidAIUserQuota(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid']);
+
+      allow delete: if isAdmin();
+    }
+
+    // 9. AI Usage Logs (immutable log records; students read/create own, admins read/delete all)
+    match /aiUsageLogs/{logId} {
+      allow read: if (isActiveUser() && resource.data.userId == request.auth.uid) || isAdmin();
+
+      allow create: if isActiveUser() &&
+        request.resource.data.userId == request.auth.uid &&
+        isValidAIUsageLog(request.resource.data, logId);
+
+      allow update: if false;
+
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Default Deny Fallback
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
