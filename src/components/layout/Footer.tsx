@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  BookOpen,
   ChevronRight,
-  Lock,
+  FileText,
+  LogIn,
   Mail,
   MapPin,
   Phone,
@@ -10,140 +12,182 @@ import {
   User,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
+import { FptTricolorBar } from '../common/FptTricolorBar';
+import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
 
 interface FooterProps {
   compact?: boolean;
 }
 
 export const Footer: React.FC<FooterProps> = ({ compact = false }) => {
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+
   return (
-    <footer className="mt-auto border-t border-[#DCE5F0] bg-white">
-      <div
-        className={`mx-auto max-w-6xl px-4 sm:px-6 ${
-          compact ? 'py-6' : 'py-10'
-        }`}
-      >
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Logos & Platform Summary */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="flex flex-wrap items-center gap-4">
-              <Link to="/" className="shrink-0">
-                <BrandLogo />
-              </Link>
-              <div className="h-8 w-px bg-[#DCE5F0] hidden sm:block" />
-              <img
-                src="/logo-fpt-schools.png"
-                alt="FPT Schools — Trường THPT FPT Cần Thơ"
-                className="h-10 w-auto shrink-0 object-contain sm:h-11"
-              />
-            </div>
+    <>
+      <footer className="mt-auto bg-gradient-to-br from-[#F2F7FC] via-white to-[#FFF7F0]">
+        <FptTricolorBar heightClass="h-[3px]" />
 
-            <p className="max-w-md text-xs leading-relaxed text-[#526581]">
-              Nền tảng ôn tập trực tuyến hai môn Toán và Ngữ Văn cho kì thi ĐGNL đầu vào &amp; Học
-              bổng Trường THPT FPT Cần Thơ.
-            </p>
+        <div className={`mx-auto max-w-6xl px-4 sm:px-6 ${compact ? 'py-7' : 'py-11'}`}>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+            {/* Column 1: Brand Identity + FPT Lockup */}
+            <div className="md:col-span-5 space-y-4">
+              <div className="flex flex-wrap items-center gap-3.5">
+                <Link to="/" className="shrink-0">
+                  <BrandLogo />
+                </Link>
+                <div className="h-7 w-px bg-[#DCE5F0] hidden sm:block" />
+                <img
+                  src="/fpt-cantho-lockup.png"
+                  alt="FPT Schools — Phổ thông FPT Cần Thơ"
+                  className="h-8 w-auto shrink-0 object-contain sm:h-9"
+                />
+              </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold text-[#334766]">
-              <Link to="/terms" className="inline-flex items-center gap-1.5 hover:text-[#FF6E00]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#0057B8]" />
-                Điều khoản sử dụng
-              </Link>
-              <Link to="/privacy" className="inline-flex items-center gap-1.5 hover:text-[#0057B8]">
-                <Lock className="h-3.5 w-3.5 text-[#0057B8]" />
-                Cam kết bảo mật
-              </Link>
-            </div>
-          </div>
+              <p className="max-w-md text-xs leading-relaxed text-[#42546E]">
+                Nền tảng ôn tập &amp; thi thử trực tuyến chính thức hai môn Toán tư duy và Ngữ Văn
+                phục vụ kì thi ĐGNL đầu vào &amp; Học bổng của{' '}
+                <strong className="font-semibold text-[#0E1E36]">
+                  Trường Phổ thông FPT Cần Thơ (FPT Schools)
+                </strong>
+                .
+              </p>
 
-          {/* School Contact Directory */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#DCE5F0] bg-[#F8FAFD] p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF6] pb-3">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#0E1E36]">
-                  Trường THPT FPT Cần Thơ | FPT Schools
-                </p>
-                <span className="text-[11px] font-semibold text-[#7B8CA5]">
-                  Cổng thông tin liên hệ chính thức
+              {/* Signature FPT 3-pill accent bar matching reference design */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2 w-5 rounded-full bg-[#0057B8]" />
+                  <span className="h-2 w-5 rounded-full bg-[#FF6E00]" />
+                  <span className="h-2 w-5 rounded-full bg-[#00A859]" />
+                </div>
+                <span className="text-[11px] font-semibold text-[#526581]">
+                  Trải nghiệm để trưởng thành • FPT Mindset
                 </span>
               </div>
+            </div>
 
-              <div className="space-y-3.5 text-xs">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#FFD6B3] bg-[#FFF4EB] text-[#FF6E00]">
-                    <MapPin className="h-4 w-4" />
+            {/* Column 2: Quick Navigation */}
+            <div className="md:col-span-3 space-y-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0E1E36]">
+                Điều hướng nhanh
+              </p>
+              <ul className="space-y-2.5 text-xs font-semibold text-[#334766]">
+                <li>
+                  <Link
+                    to="/"
+                    className="group inline-flex items-center gap-2.5 transition hover:text-[#FF6E00]"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EEF5FC] text-[#0057B8]">
+                      <BookOpen className="h-3.5 w-3.5" />
+                    </span>
+                    <span>Trang chủ F-Scholarship</span>
+                    <ChevronRight className="h-3 w-3 text-[#94A8C0] transition group-hover:translate-x-0.5 group-hover:text-[#FF6E00]" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/login"
+                    className="group inline-flex items-center gap-2.5 transition hover:text-[#FF6E00]"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFF4EB] text-[#FF6E00]">
+                      <LogIn className="h-3.5 w-3.5" />
+                    </span>
+                    <span>Cổng Đăng nhập &amp; Ôn thi</span>
+                    <ChevronRight className="h-3 w-3 text-[#94A8C0] transition group-hover:translate-x-0.5 group-hover:text-[#FF6E00]" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/author"
+                    className="group inline-flex items-center gap-2.5 transition hover:text-[#FF6E00]"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                      <User className="h-3.5 w-3.5" />
+                    </span>
+                    <span>Đội ngũ Tác giả dự án</span>
+                    <ChevronRight className="h-3 w-3 text-[#94A8C0] transition group-hover:translate-x-0.5 group-hover:text-[#FF6E00]" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/terms"
+                    className="group inline-flex items-center gap-2.5 transition hover:text-[#FF6E00]"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EEF3F8] text-[#0E1E36]">
+                      <FileText className="h-3.5 w-3.5" />
+                    </span>
+                    <span>Điều khoản sử dụng</span>
+                    <ChevronRight className="h-3 w-3 text-[#94A8C0] transition group-hover:translate-x-0.5 group-hover:text-[#FF6E00]" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Official Contact & Compliance */}
+            <div className="md:col-span-4 space-y-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0E1E36]">
+                Thông tin liên hệ
+              </p>
+              <div className="space-y-2.5 text-xs text-[#42546E]">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6E00]" />
+                  <span className="leading-relaxed">
+                    Khuôn viên ĐH FPT Cần Thơ, Số 600 Nguyễn Văn Cừ (nối dài), P. An Bình, Q. Ninh
+                    Kiều, TP. Cần Thơ
                   </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#7B8CA5]">
-                      Địa chỉ cơ sở
-                    </p>
-                    <p className="mt-0.5 font-medium leading-relaxed text-[#0E1E36]">
-                      Số 600, đường Nguyễn Văn Cừ, Phường An Bình, Thành phố Cần Thơ
-                    </p>
-                  </div>
                 </div>
-
-                <div className="grid grid-cols-1 gap-3.5 border-t border-[#E6EDF6] pt-3.5 sm:grid-cols-2">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#CFE4FA] bg-[#EEF5FC] text-[#0057B8]">
-                      <Phone className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#7B8CA5]">
-                        Hotline tuyển sinh
-                      </p>
-                      <a
-                        href="tel:02927309339"
-                        className="mt-0.5 inline-block font-bold text-[#0E1E36] transition hover:text-[#FF6E00]"
-                      >
-                        0292 7309 339
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#DCE5F0] bg-white text-[#0E1E36]">
-                      <Mail className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#7B8CA5]">
-                        Email hỗ trợ
-                      </p>
-                      <a
-                        href="mailto:phothongfpt.cantho@fe.edu.vn"
-                        className="mt-0.5 inline-block break-all text-xs font-bold text-[#0057B8] transition hover:text-[#FF6E00] sm:whitespace-nowrap"
-                      >
-                        phothongfpt.cantho@fe.edu.vn
-                      </a>
-                    </div>
-                  </div>
+                <div className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-[#0057B8]" />
+                  <a
+                    href="tel:02927309339"
+                    className="font-bold text-[#0E1E36] transition hover:text-[#FF6E00]"
+                  >
+                    0292 7309 339
+                  </a>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-[#FF6E00]" />
+                  <a
+                    href="mailto:phothongfpt.cantho@fe.edu.vn"
+                    className="break-all font-semibold text-[#0057B8] transition hover:text-[#FF6E00]"
+                  >
+                    phothongfpt.cantho@fe.edu.vn
+                  </a>
+                </div>
+                <div className="mt-1 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>Hệ thống ôn thi trực tuyến minh bạch</span>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-[#EEF3F8] pt-4 text-[11px] text-[#526581] sm:flex-row">
-          <span>© 2026 F-Scholarship — Trường THPT FPT Cần Thơ | FPT Schools.</span>
+          {/* Bottom Legal Copyright Bar */}
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#DCE5F0] pt-5 text-[11px] text-[#526581] sm:flex-row">
+            <span>
+              © 2026 F-Scholarship — Trường Phổ thông FPT Cần Thơ (FPT Schools). All rights reserved.
+            </span>
 
-          <div className="flex flex-wrap items-center gap-4 font-semibold">
-            <Link
-              to="/author"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE5F0] bg-[#F6F9FC] px-3 py-1 text-[11px] font-bold text-[#0E1E36] transition hover:border-[#FF6E00] hover:bg-[#FFF8F2] hover:text-[#FF6E00]"
-            >
-              <User className="h-3 w-3 text-[#FF6E00]" />
-              <span>Tác giả dự án</span>
-              <ChevronRight className="h-3 w-3" />
-            </Link>
-
-            <Link to="/" className="hover:text-[#FF6E00]">
-              Trang chủ
-            </Link>
-            <Link to="/login" className="hover:text-[#0057B8]">
-              Đăng nhập
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-4 font-semibold">
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(true)}
+                className="inline-flex items-center gap-1.5 text-emerald-700 transition hover:text-emerald-800 hover:underline"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                <span>Chính sách Bảo vệ Dữ liệu Cá nhân (Nghị định 13/2023/NĐ-CP)</span>
+              </button>
+              <Link to="/privacy" className="hover:text-[#0057B8]">
+                Trang chính sách
+              </Link>
+              <Link to="/author" className="hover:text-[#FF6E00]">
+                Tác giả dự án
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+
+      <PrivacyPolicyModal isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+    </>
   );
 };

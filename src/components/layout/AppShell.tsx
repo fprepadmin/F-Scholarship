@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
+import { FptTricolorBar } from '../common/FptTricolorBar';
 import { useAuth } from '../../context/AuthContext';
 
 interface NavItem {
@@ -83,6 +84,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     <div className="min-h-screen bg-[#F6F9FC] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-68 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#DCE5F0] bg-white">
+        <FptTricolorBar />
         <div className="flex h-16 items-center px-5 border-b border-[#EEF3F8]">
           <Link to="/">
             <BrandLogo />

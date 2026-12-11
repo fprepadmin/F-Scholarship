@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
+import { FptTricolorBar } from '../components/common/FptTricolorBar';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 
@@ -105,6 +106,7 @@ export const AuthorPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F6F9FC] flex flex-col">
       <header className="sticky top-0 z-20 border-b border-[#DCE5F0] bg-white/95 backdrop-blur">
+        <FptTricolorBar />
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
           <Link to="/">
             <BrandLogo />
@@ -112,14 +114,14 @@ export const AuthorPage: React.FC = () => {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/"
-              className="rounded-xl border border-[#DCE5F0] bg-white px-3 py-2 text-xs font-bold text-[#42546E] transition hover:border-[#0057B8] hover:text-[#0057B8] sm:px-3.5"
+              className="rounded-full border border-[#DCE5F0] bg-white px-3.5 py-2 text-xs font-bold text-[#42546E] transition hover:border-[#0057B8] hover:text-[#0057B8] sm:px-4"
             >
               Trang chủ
             </Link>
             {user && (
               <Link
                 to={backPath}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-orange-gradient px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-105"
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange-gradient px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-105"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Về bảng điều khiển

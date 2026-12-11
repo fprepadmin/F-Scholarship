@@ -13,6 +13,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
+import { FptTricolorBar } from '../components/common/FptTricolorBar';
+import { PrivacyPolicyModal } from '../components/common/PrivacyPolicyModal';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 
@@ -30,7 +32,8 @@ export const AuthPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [acceptedLegal, setAcceptedLegal] = useState(true);
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
+  const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,6 +68,10 @@ export const AuthPage: React.FC = () => {
 
   const handleGoogle = async () => {
     setError(null);
+    if (mode === 'register' && !acceptedLegal) {
+      setError('Vui lòng đồng ý với Điều khoản sử dụng và Cam kết bảo mật để tiếp tục.');
+      return;
+    }
     setSubmitting(true);
     try {
       await loginWithGoogle();
@@ -77,31 +84,36 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F6F9FC] via-white to-[#FFF4EB]/50 flex flex-col">
-      <header className="border-b border-[#DCE5F0] bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
-          <Link to="/">
+      <header className="sticky top-0 z-20 border-b border-[#DCE5F0] bg-white/95 backdrop-blur">
+        <FptTricolorBar />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Link to="/" className="shrink-0">
             <BrandLogo />
           </Link>
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#334766] sm:gap-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#334766] sm:gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-1 rounded-xl border border-[#DCE5F0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0E1E36] transition hover:border-[#FF6E00] hover:text-[#FF6E00] sm:gap-1.5 sm:px-3.5"
+              className="inline-flex items-center gap-1 rounded-full border border-[#DCE5F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0E1E36] transition hover:border-[#FF6E00] hover:text-[#FF6E00] sm:gap-1.5 sm:px-4"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Trang chủ
             </Link>
             <Link
               to="/author"
-              className="rounded-xl border border-[#DCE5F0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0E1E36] transition hover:border-[#FF6E00] hover:text-[#FF6E00] sm:px-3"
+              className="rounded-full border border-[#DCE5F0] bg-white px-3 py-1.5 text-xs font-bold text-[#0E1E36] transition hover:border-[#FF6E00] hover:text-[#FF6E00] sm:px-4"
             >
               Tác giả
             </Link>
-            <Link to="/terms" className="hidden hover:text-[#FF6E00] transition md:inline">
-              Điều khoản sử dụng
+            <Link to="/terms" className="hidden text-xs font-bold hover:text-[#FF6E00] transition md:inline">
+              Điều khoản
             </Link>
-            <Link to="/privacy" className="hidden hover:text-[#FF6E00] transition md:inline">
+            <button
+              type="button"
+              onClick={() => setPrivacyModalOpen(true)}
+              className="hidden items-center gap-1 text-xs font-bold text-[#334766] hover:text-[#FF6E00] transition md:inline-flex"
+            >
               Cam kết bảo mật
-            </Link>
+            </button>
           </div>
         </div>
       </header>
@@ -333,15 +345,34 @@ export const AuthPage: React.FC = () => {
               Đăng nhập bằng Google
             </button>
 
-            <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-[11px] font-semibold text-emerald-800">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Kết nối bảo mật trực tuyến — THPT FPT Cần Thơ
+            <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4 space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/80 bg-white px-3 py-1 text-[11px] font-extrabold text-emerald-800 leading-snug">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                <span>Tuân thủ Nghị định 13/2023/NĐ-CP (Bảo vệ dữ liệu cá nhân)</span>
+              </div>
+              <p className="text-[11.5px] leading-relaxed text-[#334766]">
+                Bằng việc đăng nhập Google hoặc Email, bạn đồng ý cung cấp{' '}
+                <strong className="font-semibold text-[#0E1E36]">Họ tên và Email</strong> cho Ban
+                Tổ Chức (<strong className="font-semibold text-[#0E1E36]">Trường Phổ thông FPT Cần Thơ</strong>)
+                nhằm mục đích duy nhất: xác thực <strong className="font-semibold text-[#0E1E36]">01 tài khoản học sinh duy nhất</strong> phục vụ ôn tập &amp; thi thử, chống gian lận và ghi nhận kết quả học tập minh bạch. Email của bạn được bảo mật tuyệt đối, che mờ khi hiển thị và không chia sẻ cho bên thứ ba.
+              </p>
+              <button
+                type="button"
+                onClick={() => setPrivacyModalOpen(true)}
+                className="inline-flex items-center gap-1 text-left text-xs font-extrabold text-[#0057B8] transition hover:text-[#FF6E00] hover:underline"
+              >
+                <span>Xem chi tiết Chính sách Bảo vệ Dữ liệu Cá nhân &amp; Quyền lợi →</span>
+              </button>
             </div>
           </div>
         </section>
       </main>
 
       <Footer compact />
+      <PrivacyPolicyModal
+        isOpen={privacyModalOpen}
+        onClose={() => setPrivacyModalOpen(false)}
+      />
     </div>
   );
 };

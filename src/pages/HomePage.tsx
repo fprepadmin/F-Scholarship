@@ -17,6 +17,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
+import { FptTricolorBar } from '../components/common/FptTricolorBar';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 
@@ -35,36 +36,40 @@ export const HomePage: React.FC = () => {
     <div className="min-h-screen bg-[#F6F9FC] text-[#0E1E36] flex flex-col">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#DCE5F0] bg-white/95 backdrop-blur">
+        <FptTricolorBar />
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link to="/">
+          <Link to="/" className="shrink-0">
             <BrandLogo />
           </Link>
 
-          <nav className="hidden items-center gap-6 text-sm font-semibold text-[#334766] whitespace-nowrap lg:flex">
-            <a href="#subjects" className="transition hover:text-[#FF6E00]">
+          <nav className="hidden items-center gap-2 text-[13.5px] font-semibold text-[#334766] whitespace-nowrap lg:flex xl:gap-3">
+            <a href="#subjects" className="rounded-full px-3 py-1.5 transition hover:bg-[#FFF6EE] hover:text-[#FF6E00]">
               Hai môn thi
             </a>
-            <a href="#features" className="transition hover:text-[#FF6E00]">
-              Tính năng nổi bật
+            <a href="#features" className="rounded-full px-3 py-1.5 transition hover:bg-[#FFF6EE] hover:text-[#FF6E00]">
+              Tính năng
             </a>
-            <a href="#roadmap" className="transition hover:text-[#FF6E00]">
-              Lộ trình ôn tập
+            <a href="#roadmap" className="rounded-full px-3 py-1.5 transition hover:bg-[#FFF6EE] hover:text-[#FF6E00]">
+              Lộ trình
             </a>
-            <Link to="/author" className="transition hover:text-[#FF6E00]">
+            <Link to="/author" className="rounded-full px-3 py-1.5 transition hover:bg-[#FFF6EE] hover:text-[#FF6E00]">
               Tác giả
             </Link>
-            <Link to="/terms" className="transition hover:text-[#FF6E00]">
+            <Link to="/terms" className="rounded-full px-3 py-1.5 transition hover:bg-[#FFF6EE] hover:text-[#FF6E00]">
               Điều khoản
             </Link>
-            <Link to="/privacy" className="transition hover:text-[#FF6E00]">
+            <Link
+              to="/privacy"
+              className="rounded-full px-3 py-1.5 transition hover:bg-[#FFF6EE] hover:text-[#FF6E00]"
+            >
               Bảo mật
             </Link>
           </nav>
 
-          <div className="flex items-center gap-1.5 shrink-0 sm:gap-2.5">
+          <div className="flex items-center gap-2 shrink-0 sm:gap-2.5">
             <Link
               to="/author"
-              className="rounded-xl border border-[#DCE5F0] bg-white px-2.5 py-2 text-xs font-bold text-[#334766] transition hover:border-[#FF6E00] hover:text-[#FF6E00] lg:hidden"
+              className="rounded-full border border-[#DCE5F0] bg-white px-3 py-2 text-xs font-bold text-[#334766] transition hover:border-[#FF6E00] hover:text-[#FF6E00] lg:hidden"
             >
               Tác giả
             </Link>
@@ -72,7 +77,7 @@ export const HomePage: React.FC = () => {
               <>
                 <Link
                   to={roleHomePath}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-orange-gradient px-3 py-2 text-xs font-bold text-white shadow-sm shadow-orange-200 transition hover:brightness-105 sm:px-4 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-orange-gradient px-4 py-2 text-xs font-bold text-white shadow-sm shadow-orange-200 transition hover:brightness-105 sm:px-5 sm:text-sm"
                 >
                   <LayoutDashboard className="h-4 w-4" />
                   <span className="hidden sm:inline">
@@ -83,7 +88,7 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={logout}
-                  className="hidden rounded-xl border border-[#DCE5F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#334766] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 sm:inline-flex"
+                  className="hidden rounded-full border border-[#DCE5F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#334766] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 sm:inline-flex"
                 >
                   Đăng xuất
                 </button>
@@ -92,13 +97,13 @@ export const HomePage: React.FC = () => {
               <>
                 <Link
                   to="/login"
-                  className="rounded-xl border border-[#DCE5F0] bg-white px-3 py-2 text-xs font-bold text-[#0E1E36] transition hover:border-[#0057B8] hover:text-[#0057B8] sm:px-4 sm:text-sm"
+                  className="rounded-full border border-[#DCE5F0] bg-white px-3.5 py-2 text-xs font-bold text-[#0E1E36] transition hover:border-[#0057B8] hover:text-[#0057B8] sm:px-4 sm:text-sm"
                 >
                   Đăng nhập
                 </Link>
                 <Link
                   to="/login?mode=register"
-                  className="hidden items-center gap-1.5 rounded-xl bg-brand-orange-gradient px-4 py-2 text-xs font-bold text-white shadow-sm shadow-orange-200 transition hover:brightness-105 sm:inline-flex sm:text-sm"
+                  className="hidden items-center gap-1.5 rounded-full bg-brand-orange-gradient px-5 py-2 text-xs font-bold text-white shadow-sm shadow-orange-200 transition hover:brightness-105 sm:inline-flex sm:text-sm"
                 >
                   Đăng ký ngay
                   <ArrowRight className="h-4 w-4" />
@@ -128,17 +133,17 @@ export const HomePage: React.FC = () => {
               <span className="italic text-brand-blue-gradient">Học bổng THPT FPT</span>
             </h1>
 
-            {/* Signature swoosh accent bar echoing the logo underline */}
+            {/* Signature FPT 3-pill accent bar echoing the official FPT Schools style */}
             <div className="flex items-center gap-2">
-              <div className="h-1.5 w-20 rounded-full bg-brand-orange-gradient" />
-              <div className="h-1.5 w-10 rounded-full bg-brand-blue-gradient" />
-              <div className="h-1.5 w-3 rounded-full bg-[#0E1E36]" />
+              <div className="h-1.5 w-14 rounded-full bg-[#0057B8]" />
+              <div className="h-1.5 w-14 rounded-full bg-[#FF6E00]" />
+              <div className="h-1.5 w-10 rounded-full bg-[#00A859]" />
             </div>
 
             <p className="max-w-xl text-base leading-relaxed text-[#42546E]">
               <strong className="font-bold italic text-[#0E1E36]">F-Scholarship</strong> là hệ thống
               ôn tập trực tuyến dành cho học sinh THCS chuẩn bị cho kì thi{' '}
-              <strong>ĐGNL đầu vào & Học bổng</strong> Trường THPT FPT Cần Thơ với hai môn{' '}
+              <strong>ĐGNL đầu vào &amp; Học bổng</strong> Trường Phổ thông FPT Cần Thơ với hai môn{' '}
               <strong className="font-semibold text-[#D95B00]">Toán tư duy</strong> và{' '}
               <strong className="font-semibold text-[#0057B8]">Ngữ Văn</strong> — hỗ trợ luyện đề
               chuẩn cấu trúc và tự động đánh giá các dạng bài cần cải thiện.
@@ -147,7 +152,7 @@ export const HomePage: React.FC = () => {
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 to={user ? roleHomePath : '/login'}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-orange-gradient px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-200/80 transition hover:brightness-105 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange-gradient px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-200/80 transition hover:brightness-105 sm:w-auto"
               >
                 <Sparkles className="h-4 w-4" />
                 {user ? 'Tiếp tục ôn tập ngay' : 'Bắt đầu ôn tập miễn phí'}
@@ -155,7 +160,7 @@ export const HomePage: React.FC = () => {
               </Link>
               <a
                 href="#subjects"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#DCE5F0] bg-white px-5 py-3.5 text-sm font-bold text-[#0E1E36] transition hover:border-[#0057B8] hover:text-[#0057B8] sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#DCE5F0] bg-white px-5 py-3.5 text-sm font-bold text-[#0E1E36] transition hover:border-[#0057B8] hover:text-[#0057B8] sm:w-auto"
               >
                 <BookOpen className="h-4 w-4 text-[#0057B8]" />
                 Khám phá cấu trúc ôn thi
@@ -236,14 +241,14 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-brand-navy-gradient px-4 py-3 text-white">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-brand-navy-gradient px-4 py-3 text-white">
                 <div className="flex items-center gap-2 text-xs font-semibold">
-                  <ShieldCheck className="h-4 w-4 text-[#FF9800]" />
-                  Hỗ trợ đăng nhập Email & Google
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#FF9800]" />
+                  <span>Hỗ trợ đăng nhập Email &amp; Google</span>
                 </div>
                 <Link
                   to={user ? roleHomePath : '/login'}
-                  className="text-xs font-bold text-[#FF9800] hover:text-[#FFB347]"
+                  className="shrink-0 text-xs font-bold text-[#FF9800] hover:text-[#FFB347]"
                 >
                   Truy cập ngay
                 </Link>
